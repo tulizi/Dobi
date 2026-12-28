@@ -32,10 +32,32 @@
   // Section tabs
   const tabSongsBtn = document.getElementById("tabSongsBtn");
   const tabVideosBtn = document.getElementById("tabVideosBtn");
+  const tabIntakesBtn = document.getElementById("tabIntakesBtn");
   const tabSongsCount = document.getElementById("tabSongsCount");
   const tabVideosCount = document.getElementById("tabVideosCount");
+  const tabIntakesCount = document.getElementById("tabIntakesCount");
   const songsTabPane = document.getElementById("songsTabPane");
   const videosTabPane = document.getElementById("videosTabPane");
+  const intakesTabPane = document.getElementById("intakesTabPane");
+
+  // Intake panel elements
+  const intakeTotalBadge = document.getElementById("intakeTotalBadge");
+  const intakeSearchInput = document.getElementById("intakeSearchInput");
+  const intakeStatusFilter = document.getElementById("intakeStatusFilter");
+  const copyIntakeUrlBtn = document.getElementById("copyIntakeUrlBtn");
+  const refreshIntakesBtn = document.getElementById("refreshIntakesBtn");
+  const adminIntakeList = document.getElementById("adminIntakeList");
+
+  const intakeModalBackdrop = document.getElementById("intakeModalBackdrop");
+  const intakeModalTitle = document.getElementById("intakeModalTitle");
+  const intakeModalIdBadge = document.getElementById("intakeModalIdBadge");
+  const closeIntakeModalBtn = document.getElementById("closeIntakeModalBtn");
+  const intakeModalBody = document.getElementById("intakeModalBody");
+  const intakeDetailStatus = document.getElementById("intakeDetailStatus");
+  const intakeDetailNote = document.getElementById("intakeDetailNote");
+  const saveIntakeMetaBtn = document.getElementById("saveIntakeMetaBtn");
+  const copyIntakeBriefBtn = document.getElementById("copyIntakeBriefBtn");
+  const downloadIntakeZipBtn = document.getElementById("downloadIntakeZipBtn");
 
   // MV Video panel elements
   const mvUploadForm = document.getElementById("mvUploadForm");
@@ -148,6 +170,10 @@
   let audioObjectUrl = null;
   let originalLyricsText = "";
   let lyricsReady = false;
+
+  // Intake state
+  let allIntakes = [];
+  let activeIntakeDetail = null;
 
   function formatFileSize(bytes) {
     if (!Number.isFinite(bytes) || bytes < 0) return "";
@@ -547,23 +573,322 @@
   function showLogin() {
     closeEditModal();
     closeEditVideoModal();
+    closeIntakeModal();
     loginView.classList.remove("hidden");
     dashboardView.classList.add("hidden");
   }
 
   // ---------------- Section Tabs ----------------
   function switchTab(tabName) {
+    const isSongs = tabName === "songs";
     const isVideos = tabName === "videos";
-    tabSongsBtn.classList.toggle("active", !isVideos);
-    tabSongsBtn.setAttribute("aria-selected", String(!isVideos));
+    const isIntakes = tabName === "intakes";
+    tabSongsBtn.classList.toggle("active", isSongs);
+    tabSongsBtn.setAttribute("aria-selected", String(isSongs));
     tabVideosBtn.classList.toggle("active", isVideos);
     tabVideosBtn.setAttribute("aria-selected", String(isVideos));
-    songsTabPane.classList.toggle("hidden", isVideos);
+    tabIntakesBtn.classList.toggle("active", isIntakes);
+    tabIntakesBtn.setAttribute("aria-selected", String(isIntakes));
+    songsTabPane.classList.toggle("hidden", !isSongs);
     videosTabPane.classList.toggle("hidden", !isVideos);
+    intakesTabPane.classList.toggle("hidden", !isIntakes);
   }
 
   tabSongsBtn.addEventListener("click", () => switchTab("songs"));
   tabVideosBtn.addEventListener("click", () => switchTab("videos"));
+  tabIntakesBtn.addEventListener("click", () => switchTab("intakes"));
+
+  // ---------------- Customer Intakes Management ----------------
+  function closeIntakeModal() {
+    activeIntakeDetail = null;
+    if (intakeModalBackdrop) intakeModalBackdrop.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+  }
+
+  function renderIntakePhotoGroup(title, files) {
+    if (!files || !files.length) return "";
+    const cards = files
+      .map((f) => {
+        const cap = f.note ? `${f.note} · ${f.origName}` : f.origName || f.filename;
+        return `
+          <div class="intake-photo-card">
+            <a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" title="点击查看原图">
+              <img src="${escapeHtml(f.url)}" alt="${escapeHtml(cap)}" loading="lazy" />
+            </a>
+            <div class="intake-photo-cap">${escapeHtml(cap)}</div>
+          </div>
+        `;
+      })
+      .join("");
+    return `
+      <div class="edit-section">
+        <h3 class="edit-section-title">${escapeHtml(title)}（${files.length} 张，点击查看大图）</h3>
+        <div class="intake-gallery">${cards}</div>
+      </div>
+    `;
+  }
+
+  async function openIntakeModal(intakeId) {
+    intakeModalBackdrop.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    intakeModalIdBadge.textContent = intakeId;
+    intakeModalBody.innerHTML = '<p class="empty-tip">正在加载采风详情…</p>';
+
+    try {
+      const res = await fetch(`/api/admin/intakes/${encodeURIComponent(intakeId)}`, { cache: "no-store" });
+      if (res.status === 401) {
+        showLogin();
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.intake) {
+        intakeModalBody.innerHTML = `<p class="error-text">${escapeHtml(data.error || "加载失败")}</p>`;
+        return;
+      }
+      const it = data.intake;
+      activeIntakeDetail = it;
+      intakeModalTitle.textContent = `${it.customerNickname || "客户"} · ${it.scene || "采风单"}`;
+      intakeDetailStatus.value = it.status === "uploading" ? "pending" : it.status || "pending";
+      intakeDetailNote.value = it.adminNote || "";
+      downloadIntakeZipBtn.href = it.bundleDownloadUrl || `/api/admin/intakes/${encodeURIComponent(it.id)}/download`;
+
+      const moods = (it.moods || []).join("、") || "未指定";
+      const genres = (it.genres || []).join("、") || "未指定";
+      const files = it.files || {};
+
+      let html = `
+        <div class="edit-section">
+          <h3 class="edit-section-title">一、订单与档期</h3>
+          <div class="intake-kv-grid">
+            <div class="intake-kv-item"><span class="intake-kv-label">所选套餐</span><span class="intake-kv-val">${escapeHtml(it.packageLabel)}${it.addFrame ? "（+¥79 加配相框）" : ""}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">提交时间</span><span class="intake-kv-val">${escapeHtml(formatDate(it.createdAt))}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">下单昵称</span><span class="intake-kv-val">${escapeHtml(it.customerNickname)}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">联系方式 / 平台账号</span><span class="intake-kv-val">${escapeHtml(it.contactInfo)}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">期望使用日期</span><span class="intake-kv-val">${escapeHtml(it.expectedDate || "未指定")}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">隐私与展示授权</span><span class="intake-kv-val">${it.allowShowcase ? "允许打码/匿名作为样片展示" : "严格保密，不公开展示"}</span></div>
+          </div>
+        </div>
+
+        <div class="edit-section">
+          <h3 class="edit-section-title">二、故事采风与人物档案</h3>
+          <div class="intake-kv-grid">
+            <div class="intake-kv-item"><span class="intake-kv-label">送礼场景</span><span class="intake-kv-val">${escapeHtml(it.scene)}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">称呼 / 昵称</span><span class="intake-kv-val">${escapeHtml(it.recipientName)}${it.pronunciationNote ? `（拼音：${escapeHtml(it.pronunciationNote)}）` : ""}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">叙述视角</span><span class="intake-kv-val">${escapeHtml(it.perspective || "未指定")}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">时间 / 数字锚点</span><span class="intake-kv-val">${escapeHtml(it.timeAnchor || "无")}</span></div>
+            <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">难忘的具体瞬间 / 共同回忆</span><span class="intake-kv-val">${escapeHtml(it.storyMoments)}</span></div>
+            <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">TA 的特点 / 小习惯 / 专属暗号</span><span class="intake-kv-val">${escapeHtml(it.traitsOrQuotes || "无")}</span></div>
+            <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">副歌核心金句（最想对 TA 说的话）</span><span class="intake-kv-val">${escapeHtml(it.coreMessage)}</span></div>
+            <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">忌讳点 / 不能出现的内容</span><span class="intake-kv-val">${escapeHtml(it.avoidNote || "无")}</span></div>
+          </div>
+        </div>
+
+        <div class="edit-section">
+          <h3 class="edit-section-title">三、音乐风格偏好</h3>
+          <div class="intake-kv-grid">
+            <div class="intake-kv-item"><span class="intake-kv-label">情绪氛围</span><span class="intake-kv-val">${escapeHtml(moods)}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">曲风偏好</span><span class="intake-kv-val">${escapeHtml(genres)}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">节奏快慢</span><span class="intake-kv-val">${escapeHtml(it.tempo || "未指定")}</span></div>
+            <div class="intake-kv-item"><span class="intake-kv-label">主唱声线 / 语言</span><span class="intake-kv-val">${escapeHtml(it.vocalType || "未指定")} · ${escapeHtml(it.language || "纯中文")}</span></div>
+          </div>
+        </div>
+      `;
+
+      if (it.needsPhotoMv) {
+        html += `
+          <div class="edit-section">
+            <h3 class="edit-section-title">四、照片 MV 参数</h3>
+            <div class="intake-kv-grid">
+              <div class="intake-kv-item"><span class="intake-kv-label">画幅比例</span><span class="intake-kv-val">${escapeHtml(it.aspectRatio || "9:16")}</span></div>
+              <div class="intake-kv-item"><span class="intake-kv-label">排序 / 高潮备注</span><span class="intake-kv-val">${escapeHtml(it.mvPhotoNote || "无")}</span></div>
+            </div>
+          </div>
+        `;
+        html += renderIntakePhotoGroup("照片 MV 素材", files.mv_photo);
+      }
+
+      if (it.needsAiMv) {
+        html += `
+          <div class="edit-section">
+            <h3 class="edit-section-title">四、AI 风格化 MV 参数</h3>
+            <div class="intake-kv-grid">
+              <div class="intake-kv-item"><span class="intake-kv-label">画幅比例</span><span class="intake-kv-val">${escapeHtml(it.aspectRatio || "9:16")}</span></div>
+              <div class="intake-kv-item"><span class="intake-kv-label">选定画风</span><span class="intake-kv-val">${escapeHtml(it.aiStyle || "未指定")}</span></div>
+              <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">剧情 / 服装补充</span><span class="intake-kv-val">${escapeHtml(it.aiExtraNote || "无")}</span></div>
+            </div>
+          </div>
+        `;
+        html += renderIntakePhotoGroup("人物全身正面照", files.character_photo);
+      }
+
+      if (it.needsFrame) {
+        html += `
+          <div class="edit-section">
+            <h3 class="edit-section-title">五、8寸会唱歌音乐相框收货信息</h3>
+            <div class="intake-kv-grid">
+              <div class="intake-kv-item"><span class="intake-kv-label">收货人</span><span class="intake-kv-val">${escapeHtml(it.shippingName)}</span></div>
+              <div class="intake-kv-item"><span class="intake-kv-label">收货手机号</span><span class="intake-kv-val">${escapeHtml(it.shippingPhone)}</span></div>
+              <div class="intake-kv-item intake-kv-full"><span class="intake-kv-label">详细收货地址</span><span class="intake-kv-val">${escapeHtml(it.shippingAddress)}</span></div>
+            </div>
+          </div>
+        `;
+        html += renderIntakePhotoGroup("8寸相框封面照", files.frame_cover);
+      }
+
+      intakeModalBody.innerHTML = html;
+    } catch {
+      intakeModalBody.innerHTML = '<p class="error-text">加载采风详情出错，请重试</p>';
+    }
+  }
+
+  function renderIntakes() {
+    const q = (intakeSearchInput.value || "").trim().toLowerCase();
+    const stFilter = intakeStatusFilter.value || "";
+    const filtered = allIntakes.filter((it) => {
+      if (stFilter && it.status !== stFilter) return false;
+      if (!q) return true;
+      const hay = `${it.id} ${it.customerNickname} ${it.contactInfo} ${it.recipientName} ${it.scene} ${it.packageLabel}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    intakeTotalBadge.textContent = String(allIntakes.length);
+    tabIntakesCount.textContent = String(allIntakes.length);
+
+    if (!filtered.length) {
+      adminIntakeList.innerHTML = `<p class="empty-tip">${allIntakes.length ? "没有匹配的采风单" : "暂无客户提交的采风单，点击上方“复制采风表链接”发给客户填写"}</p>`;
+      return;
+    }
+
+    adminIntakeList.innerHTML = "";
+    filtered.forEach((it) => {
+      const card = document.createElement("div");
+      card.className = "intake-card";
+      const fc = it.fileCounts || {};
+      const fileTags = [];
+      if (fc.mv_photo) fileTags.push(`照片MV ${fc.mv_photo}张`);
+      if (fc.character_photo) fileTags.push(`人物照 ${fc.character_photo}张`);
+      if (fc.frame_cover) fileTags.push(`相框封面 ${fc.frame_cover}张`);
+      const fileStr = fileTags.length ? fileTags.join(" · ") : "纯文本采风";
+
+      card.innerHTML = `
+        <div class="intake-main">
+          <div class="intake-title-row">
+            <span class="intake-badge status-${escapeHtml(it.status)}">${escapeHtml(it.statusLabel || it.status)}</span>
+            <span class="intake-title">${escapeHtml(it.customerNickname)} · 唱给「${escapeHtml(it.recipientName)}」</span>
+            <span class="song-id-pill">${escapeHtml(it.id)}</span>
+          </div>
+          <div class="intake-meta">
+            <div>套餐：${escapeHtml(it.packageLabel)}${it.addFrame ? " + 加配8寸相框" : ""}${it.aiStyle ? `（${escapeHtml(it.aiStyle)}）` : ""}</div>
+            <div>场景：${escapeHtml(it.scene)} ｜ 联系：${escapeHtml(it.contactInfo)} ｜ 期望日期：${escapeHtml(it.expectedDate || "未指定")}</div>
+            <div>素材：${escapeHtml(fileStr)} ｜ 提交：${escapeHtml(formatDate(it.createdAt))}${it.adminNote ? ` ｜ 备注：${escapeHtml(it.adminNote)}` : ""}</div>
+          </div>
+          <div class="intake-preview-quote">“${escapeHtml(it.coreMessage)}”</div>
+        </div>
+        <div class="intake-actions">
+          <button type="button" class="btn-primary btn-sm intake-view-btn">查看详情 / 素材</button>
+          <button type="button" class="btn-ghost btn-sm intake-copy-btn">复制简报</button>
+          <a class="btn-ghost btn-sm" href="${escapeHtml(it.bundleDownloadUrl)}" download>下载 ZIP</a>
+          <button type="button" class="btn-danger btn-sm intake-del-btn">删除</button>
+        </div>
+      `;
+
+      card.querySelector(".intake-view-btn").addEventListener("click", () => openIntakeModal(it.id));
+      card.querySelector(".intake-copy-btn").addEventListener("click", async () => {
+        try {
+          const res = await fetch(`/api/admin/intakes/${encodeURIComponent(it.id)}`, { cache: "no-store" });
+          if (res.status === 401) return showLogin();
+          const d = await res.json();
+          if (res.ok && d.intake && d.intake.markdownBrief) {
+            const ok = await copyText(d.intake.markdownBrief);
+            showToast(ok ? `已复制「${it.id}」Markdown 采风简报` : "复制失败");
+          }
+        } catch {
+          showToast("获取简报失败");
+        }
+      });
+      card.querySelector(".intake-del-btn").addEventListener("click", async () => {
+        if (!window.confirm(`确定彻底删除采风单「${it.id}（${it.customerNickname}）」及其所有上传照片吗？此操作不可恢复。`)) {
+          return;
+        }
+        try {
+          const res = await fetch(`/api/admin/intakes/${encodeURIComponent(it.id)}`, { method: "DELETE" });
+          if (res.status === 401) return showLogin();
+          if (!res.ok) throw new Error();
+          allIntakes = allIntakes.filter((x) => x.id !== it.id);
+          renderIntakes();
+          showToast(`已删除采风单 ${it.id}`);
+        } catch {
+          showToast("删除失败，请重试");
+        }
+      });
+
+      adminIntakeList.appendChild(card);
+    });
+  }
+
+  async function fetchAdminIntakes() {
+    try {
+      const res = await fetch("/api/admin/intakes", { cache: "no-store" });
+      if (res.status === 401) {
+        showLogin();
+        return;
+      }
+      if (!res.ok) {
+        adminIntakeList.innerHTML = `<p class="empty-tip">加载采风单失败（HTTP ${res.status}）</p>`;
+        return;
+      }
+      const data = await res.json();
+      allIntakes = Array.isArray(data.intakes) ? data.intakes : [];
+      renderIntakes();
+    } catch {
+      adminIntakeList.innerHTML = '<p class="empty-tip">加载采风单失败，请刷新重试</p>';
+    }
+  }
+
+  intakeSearchInput.addEventListener("input", renderIntakes);
+  intakeStatusFilter.addEventListener("change", renderIntakes);
+  refreshIntakesBtn.addEventListener("click", fetchAdminIntakes);
+  copyIntakeUrlBtn.addEventListener("click", async () => {
+    const url = `${window.location.origin}/intake`;
+    const ok = await copyText(url);
+    showToast(ok ? `已复制采风表链接：${url}` : url);
+  });
+  closeIntakeModalBtn.addEventListener("click", closeIntakeModal);
+  intakeModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === intakeModalBackdrop) closeIntakeModal();
+  });
+  copyIntakeBriefBtn.addEventListener("click", async () => {
+    if (!activeIntakeDetail || !activeIntakeDetail.markdownBrief) return;
+    const ok = await copyText(activeIntakeDetail.markdownBrief);
+    showToast(ok ? "已复制 Markdown 采风简报" : "复制失败");
+  });
+  saveIntakeMetaBtn.addEventListener("click", async () => {
+    if (!activeIntakeDetail) return;
+    saveIntakeMetaBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/intakes/${encodeURIComponent(activeIntakeDetail.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: intakeDetailStatus.value,
+          adminNote: intakeDetailNote.value.trim(),
+        }),
+      });
+      if (res.status === 401) return showLogin();
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "保存失败");
+        return;
+      }
+      activeIntakeDetail = data.intake;
+      showToast("已更新采风单状态与备注");
+      await fetchAdminIntakes();
+    } catch {
+      showToast("保存失败，请检查网络");
+    } finally {
+      saveIntakeMetaBtn.disabled = false;
+    }
+  });
 
   // ---------------- MV Video Management ----------------
   function getFilteredSortedVideos() {
@@ -1558,6 +1883,7 @@
     dashboardView.classList.remove("hidden");
     fetchAdminSongs();
     fetchAdminVideos();
+    fetchAdminIntakes();
   }
 
   // Login submit

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF5EE" />
+  <title>故事采风小问卷 · 专属音乐与 MV 定制</title>
+  <link rel="stylesheet" href="/css/intake.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <main class="sheet">
+      <div class="sheet-inner">
+        <!-- Top Nav -->
+        <div class="top-bar">
+          <a class="back-link" href="/menu">← 返回查看定制菜单</a>
+          <span class="top-badge">✦ 约 2–3 分钟填完</span>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+          <div class="emblem" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="14" cy="14" r="11.5" stroke="#A96E3A" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+              <path d="M12.2 18.8C12.2 20.1255 10.9464 21.2 9.4 21.2C7.8536 21.2 6.6 20.1255 6.6 18.8C6.6 17.4745 7.8536 16.4 9.4 16.4C10.9464 16.4 12.2 17.4745 12.2 18.8Z" fill="#A96E3A"/>
+              <path d="M20.2 16.6C20.2 17.815 19.0807 18.8 17.7 18.8C16.3193 18.8 15.2 17.815 15.2 16.6C15.2 15.385 16.3193 14.4 17.7 14.4C19.0807 14.4 20.2 15.385 20.2 16.6Z" fill="#C48952"/>
+              <path d="M12.2 18.8V9.4L20.2 7.5V16.6" stroke="#A96E3A" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12.2 12.2L20.2 10.3" stroke="#C48952" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="eyebrow">Bespoke Music &amp; Memory Studio</div>
+          <h1 class="main-title">专属故事采风小问卷</h1>
+          <p class="subtitle">像聊天一样把故事交给我们，其余的都由我们来打磨成歌</p>
+          <div class="divider">
+            <span class="divider-line"></span>
+            <span class="divider-star">✦</span>
+            <span class="divider-line"></span>
+          </div>
+        </header>
+
+        <!-- Form View -->
+        <form id="intakeForm" novalidate>
+          <!-- Section 1: Package & Order Info -->
+          <section class="form-card">
+            <div class="section-head">
+              <span class="sec-num">01</span>
+              <div>
+                <h2 class="sec-title">选择定制套餐与档期</h2>
+                <p class="sec-sub">选择套餐后，页面将自动加载对应需要准备的素材项</p>
+              </div>
+            </div>
+
+            <div class="pkg-grid" id="packageGrid" role="radiogroup" aria-label="选择定制套餐">
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg01_digital" />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">01 定制专属歌曲 · 电子纯享版</span>
+                    <span class="pkg-opt-price"><s>¥119</s> <b>¥99</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">2 选 1 成品试听 + 1 次精修 · 高清音频 + 歌词卡 + 在线听歌页</div>
+                </div>
+              </label>
+
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg01_frame" />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">01 定制歌曲 · 8寸会唱歌音乐相框 <em class="tag-pill">送礼推荐</em></span>
+                    <span class="pkg-opt-price"><s>¥199</s> <b>¥179</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">含电子版全部 + 8寸定制封面木质相框（预装专属歌 · 一按即唱 · 包邮）</div>
+                </div>
+              </label>
+
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg02_photo_mv" checked />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">02 定制专属照片 MV <em class="tag-pill dark">最多人选</em></span>
+                    <span class="pkg-opt-price"><s>¥239</s> <b>¥199</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">含套餐 01 电子版 + 逐张梳理照片、按歌词情绪与节拍精心编排 1–3 分钟纪念 MV</div>
+                </div>
+              </label>
+
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg02_combo" />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">02 歌 + 照片 MV + 8寸音乐相框组合</span>
+                    <span class="pkg-opt-price"><s>¥318</s> <b>¥269</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">套餐 02 全部交付 + 8寸会唱歌定制音乐相框包邮，一站式仪式感</div>
+                </div>
+              </label>
+
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg03_ai_30s" />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">03 定制 AI 风格化 MV · 30秒高潮版</span>
+                    <span class="pkg-opt-price"><s>¥399</s> <b>¥359</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">含套餐 01 电子版 + 羊毛毡/黏土/皮克斯/吉卜力 4 选 1 · 先确认定妆图再出片</div>
+                </div>
+              </label>
+
+              <label class="pkg-option">
+                <input type="radio" name="packageCode" value="pkg03_ai_full" />
+                <div class="pkg-opt-body">
+                  <div class="pkg-opt-top">
+                    <span class="pkg-opt-name">03 定制 AI 风格化 MV · 完整剧情版</span>
+                    <span class="pkg-opt-price"><s>¥1199</s> <b>¥899起</b></span>
+                  </div>
+                  <div class="pkg-opt-desc">2–3 分钟多场景分镜 · 羊毛毡/黏土/皮克斯/吉卜力 4 选 1 · 适合婚礼大屏</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Optional Add-on Frame for pkg02_photo_mv / pkg03_* -->
+            <div id="addFrameBox" class="addon-check-box hidden">
+              <label class="checkbox-card">
+                <input type="checkbox" id="addFrameCheckbox" name="addFrame" />
+                <div>
+                  <div class="check-title">顺手加配「8寸会唱歌音乐相框」 <b>+¥79</b> <s>¥89</s>（包邮）</div>
+                  <div class="check-desc">内置充电播放器，预装你们的专属歌，一按即唱（勾选后下方将展开相框封面与收货信息）</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="field-row" style="margin-top: 14px;">
+              <label class="field">
+                <span class="label-text">您的下单昵称 <em class="req">*</em></span>
+                <input id="customerNickname" name="customerNickname" type="text" required maxlength="80" placeholder="例如：小红书/闲鱼/微信昵称" />
+              </label>
+              <label class="field">
+                <span class="label-text">联系方式 / 平台账号 <em class="req">*</em></span>
+                <input id="contactInfo" name="contactInfo" type="text" required maxlength="120" placeholder="微信号 / 手机号 / 小红书号，方便核对排单" />
+              </label>
+            </div>
+
+            <div class="field" style="margin-top: 12px;">
+              <span class="label-text">期望使用 / 收到成品的日期（选填）</span>
+              <input id="expectedDate" name="expectedDate" type="date" />
+              <div class="lead-time-box" id="leadTimeBox">
+                <div class="lead-time-current" id="leadTimeCurrent">当前所选套餐参考工期：歌曲初稿 1–2 个工作日 · 照片 MV 2–3 个工作日</div>
+                <div class="lead-time-all">
+                  <strong>一般参考工期：</strong>歌曲初稿 1–2 个工作日 · 照片 MV 2–3 个工作日 · AI MV 定妆后 3–5 个工作日 · 8寸音乐相框定稿后 2–3 天内寄出（若期望日期早于常规工期，请先确认加急档期）
+                </div>
+              </div>
+              <p id="rushDateWarning" class="rush-warn hidden">⚠ 您选择的日期较紧（3 天以内），提交后请第一时间与客服确认加急档期。</p>
+            </div>
+          </section>
+
+          <!-- Section 2: Scene & People -->
+          <section class="form-card">
+            <div class="section-head">
+              <span class="sec-num">02</span>
+              <div>
+                <h2 class="sec-title">场景与人物档案</h2>
+                <p class="sec-sub">先把名字、称呼与视角定准，避免唱错字</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label-text">这次想送给谁 / 什么场景？ <em class="req">*</em></span>
+              <div class="chip-group" id="sceneChips" data-mode="single">
+                <button type="button" class="chip" data-value="恋爱纪念 / 表白">恋爱纪念 / 表白</button>
+                <button type="button" class="chip" data-value="求婚 / 婚礼暖场">求婚 / 婚礼暖场</button>
+                <button type="button" class="chip" data-value="宝宝成长 / 周岁">宝宝成长 / 周岁</button>
+                <button type="button" class="chip" data-value="生日祝福">生日祝福</button>
+                <button type="button" class="chip" data-value="送父母 / 长辈">送父母 / 长辈</button>
+                <button type="button" class="chip" data-value="闺蜜 / 挚友">闺蜜 / 挚友</button>
+                <button type="button" class="chip" data-value="宠物纪念">宠物纪念</button>
+                <button type="button" class="chip" data-value="送给自己">送给自己</button>
+                <button type="button" class="chip" data-value="其他">其他</button>
+              </div>
+              <input id="sceneOtherInput" type="text" class="hidden" style="margin-top: 8px;" maxlength="60" placeholder="请补充具体场景，例如：毕业纪念 / 退休留念…" />
+            </div>
+
+            <div class="field-row" style="margin-top: 14px;">
+              <label class="field">
+                <span class="label-text">想写进歌里的称呼 / 昵称 <em class="req">*</em></span>
+                <input id="recipientName" name="recipientName" type="text" required maxlength="80" placeholder="例如：小满 / 亲爱的林林 / 宝贝糯米" />
+              </label>
+              <label class="field">
+                <span class="label-text">生僻字 / 多音字拼音标注（选填）</span>
+                <input id="pronunciationNote" name="pronunciationNote" type="text" maxlength="120" placeholder="例如：彧(yù)、乐(yuè)，无则留空" />
+              </label>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">歌词叙述视角</span>
+              <div class="chip-group" id="perspectiveChips" data-mode="single">
+                <button type="button" class="chip active" data-value="我唱给 TA（第一人称倾诉）">我唱给 TA（第一人称）</button>
+                <button type="button" class="chip" data-value="讲述 TA / 我们的故事（第三人称）">讲述 TA / 我们的故事</button>
+                <button type="button" class="chip" data-value="双向对话 / 合唱感">双向对话 / 合唱感</button>
+              </div>
+            </div>
+
+            <label class="field" style="margin-top: 14px;">
+              <span class="label-text">关键时间或数字锚点（选填）</span>
+              <input id="timeAnchor" name="timeAnchor" type="text" maxlength="120" placeholder="例如：在一起第 3 年 / 宝宝满 1 周岁 / 2022 年秋天在成都相识" />
+            </label>
+          </section>
+
+          <!-- Section 3: Story Mining -->
+          <section class="form-card">
+            <div class="section-head">
+              <span class="sec-num">03</span>
+              <div>
+                <h2 class="sec-title">专属故事采风</h2>
+                <p class="sec-sub">不用讲究文采，越真实具体的小细节，写进歌里越动人</p>
+              </div>
+            </div>
+
+            <label class="field">
+              <span class="label-text">最难忘的 2–3 件具体小事 / 共同画面 <em class="req">*</em></span>
+              <textarea id="storyMoments" name="storyMoments" rows="4" required maxlength="3000" placeholder="像聊天一样写几件小事就行～比如：第一次见面下雨共撑一把伞、半夜一起吃楼下烧烤、宝宝第一次学会走路喊妈妈、小狗每天蹲在门口等我下班……"></textarea>
+            </label>
+
+            <label class="field" style="margin-top: 13px;">
+              <span class="label-text">TA 最打动你的性格特点 / 小习惯 / 专属暗号（选填）</span>
+              <textarea id="traitsOrQuotes" name="traitsOrQuotes" rows="2" maxlength="1000" placeholder="例如：嘴硬心软、爱喝三分糖奶茶、总说“有我在”、笑起来有小梨涡……"></textarea>
+            </label>
+
+            <label class="field" style="margin-top: 13px;">
+              <span class="label-text">最想借这首歌对 TA 说的一句话（副歌核心金句） <em class="req">*</em></span>
+              <input id="coreMessage" name="coreMessage" type="text" required maxlength="300" placeholder="例如：“往后余生，风雨我都陪你慢慢走” / “谢谢你选我做你的妈妈”" />
+            </label>
+
+            <label class="field" style="margin-top: 13px;">
+              <span class="label-text">绝对不能出现的内容 / 忌讳点（选填）</span>
+              <input id="avoidNote" name="avoidNote" type="text" maxlength="500" placeholder="例如：不要提异地恋吵架、不要太伤感催泪、不要提某个旧称呼……" />
+            </label>
+          </section>
+
+          <!-- Section 4: Music Style -->
+          <section class="form-card">
+            <div class="section-head">
+              <span class="sec-num">04</span>
+              <div>
+                <h2 class="sec-title">音乐风格与声线偏好</h2>
+                <p class="sec-sub">点选大致感觉即可，不确定也可以交给我们按故事专业搭配</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label-text">整体情绪氛围（最多选 2 个）</span>
+              <div class="chip-group" id="moodChips" data-mode="multi" data-max="2">
+                <button type="button" class="chip active" data-value="温暖治愈">温暖治愈</button>
+                <button type="button" class="chip" data-value="深情催泪">深情催泪</button>
+                <button type="button" class="chip" data-value="甜蜜轻快">甜蜜轻快</button>
+                <button type="button" class="chip" data-value="浪漫电影感">浪漫电影感</button>
+                <button type="button" class="chip" data-value="俏皮童趣">俏皮童趣</button>
+                <button type="button" class="chip" data-value="复古怀旧">复古怀旧</button>
+                <button type="button" class="chip" data-value="燃情大气">燃情大气</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">偏好的曲风（最多选 2 个）</span>
+              <div class="chip-group" id="genreChips" data-mode="multi" data-max="2">
+                <button type="button" class="chip active" data-value="华语流行">华语流行（最百搭）</button>
+                <button type="button" class="chip" data-value="温暖民谣 / 吉他弹唱">温暖民谣 / 吉他</button>
+                <button type="button" class="chip" data-value="钢琴抒情">钢琴抒情</button>
+                <button type="button" class="chip" data-value="R&B / 轻爵士">R&amp;B / 轻爵士</button>
+                <button type="button" class="chip" data-value="清新国风">清新国风</button>
+                <button type="button" class="chip" data-value="轻摇滚 / 乐队感">轻摇滚 / 乐队感</button>
+                <button type="button" class="chip" data-value="治愈摇篮曲 / 儿歌感">治愈摇篮曲 / 儿歌感</button>
+                <button type="button" class="chip" data-value="由老师按故事推荐">由老师专业搭配</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">节奏快慢</span>
+              <div class="chip-group" id="tempoChips" data-mode="single">
+                <button type="button" class="chip" data-value="慢板抒情">慢板抒情</button>
+                <button type="button" class="chip active" data-value="中速温暖">中速温暖（最百搭）</button>
+                <button type="button" class="chip" data-value="轻快律动">轻快律动</button>
+                <button type="button" class="chip" data-value="由老师按故事搭配">由老师搭配</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">主唱声线偏好</span>
+              <div class="chip-group" id="vocalChips" data-mode="single">
+                <button type="button" class="chip" data-value="温柔男声">温柔男声</button>
+                <button type="button" class="chip" data-value="清澈女声">清澈女声</button>
+                <button type="button" class="chip" data-value="磁性成熟男声">磁性成熟男声</button>
+                <button type="button" class="chip" data-value="甜美治愈女声">甜美治愈女声</button>
+                <button type="button" class="chip" data-value="男女对唱">男女对唱</button>
+                <button type="button" class="chip active" data-value="由老师按故事推荐">由老师推荐</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">演唱语言</span>
+              <div class="chip-group" id="languageChips" data-mode="single">
+                <button type="button" class="chip active" data-value="纯中文">纯中文（默认）</button>
+                <button type="button" class="chip" data-value="中文为主 + 少量英文">中文 + 少量英文</button>
+                <button type="button" class="chip" data-value="粤语">粤语</button>
+                <button type="button" class="chip" data-value="纯英文">纯英文</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dynamic Section A: Photo MV Materials -->
+          <section id="photoMvSection" class="form-card dynamic-card hidden">
+            <div class="section-head">
+              <span class="sec-num">MV</span>
+              <div>
+                <h2 class="sec-title">照片 MV 素材上传</h2>
+                <p class="sec-sub">仅支持照片素材；我们会逐张梳理照片画面，按歌词情绪与节拍精心编排</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label-text">MV 画幅比例 <em class="req">*</em></span>
+              <div class="chip-group" id="photoAspectChips" data-mode="single">
+                <button type="button" class="chip active" data-value="9:16">竖屏 9:16（手机 / 朋友圈 / 小红书）</button>
+                <button type="button" class="chip" data-value="16:9">横屏 16:9（婚礼大屏 / 电视投影）</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <div class="upload-label-row">
+                <span class="label-text">批量上传清晰照片 <em class="req">*</em></span>
+                <span id="mvPhotoCountTag" class="upload-count-tag">已选 0 / 30 张</span>
+              </div>
+              <p class="field-hint">建议上传 8–25 张高清照片（最多 30 张，支持 JPG / PNG / WebP / HEIC，可分批追加选择）</p>
+              <label class="dropzone" for="mvPhotoInput">
+                <input id="mvPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" multiple />
+                <span class="dropzone-icon">＋</span>
+                <span class="dropzone-title">点击选择照片（支持多选批量上传）</span>
+                <span class="dropzone-sub">单张上限 25 MB · 原图上传不压缩</span>
+              </label>
+              <div id="mvPhotoGrid" class="thumb-grid"></div>
+            </div>
+
+            <label class="field" style="margin-top: 14px;">
+              <span class="label-text">照片排序或高潮画面备注（选填）</span>
+              <input id="mvPhotoNote" name="mvPhotoNote" type="text" maxlength="600" placeholder="例如：希望按时间线排布，或者标注哪几张放在副歌高潮处" />
+            </label>
+          </section>
+
+          <!-- Dynamic Section B: AI Stylized MV Materials -->
+          <section id="aiMvSection" class="form-card dynamic-card hidden">
+            <div class="section-head">
+              <span class="sec-num">AI</span>
+              <div>
+                <h2 class="sec-title">AI 风格化 MV 画风与人物素材</h2>
+                <p class="sec-sub">先出角色与场景定妆图给您确认，满意后再生成动态视频</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label-text">MV 画幅比例 <em class="req">*</em></span>
+              <div class="chip-group" id="aiAspectChips" data-mode="single">
+                <button type="button" class="chip active" data-value="9:16">竖屏 9:16（手机 / 朋友圈 / 小红书）</button>
+                <button type="button" class="chip" data-value="16:9">横屏 16:9（婚礼大屏 / 电视投影）</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <span class="label-text">选择画面风格（4 选 1） <em class="req">*</em></span>
+              <div class="style-grid" id="aiStyleGrid" role="radiogroup" aria-label="选择 AI MV 画风">
+                <label class="style-card">
+                  <input type="radio" name="aiStyle" value="羊毛毡风" checked />
+                  <div class="style-card-inner">
+                    <div class="style-name">羊毛毡风</div>
+                    <div class="style-desc">软萌绒毛手作质感 · 温馨治愈</div>
+                  </div>
+                </label>
+                <label class="style-card">
+                  <input type="radio" name="aiStyle" value="黏土风" />
+                  <div class="style-card-inner">
+                    <div class="style-name">黏土风</div>
+                    <div class="style-desc">定格动画童趣质感 · 可爱鲜活</div>
+                  </div>
+                </label>
+                <label class="style-card">
+                  <input type="radio" name="aiStyle" value="皮克斯动画风" />
+                  <div class="style-card-inner">
+                    <div class="style-name">皮克斯动画风</div>
+                    <div class="style-desc">3D 电影级光影 · 情感细腻生动</div>
+                  </div>
+                </label>
+                <label class="style-card">
+                  <input type="radio" name="aiStyle" value="吉卜力风" />
+                  <div class="style-card-inner">
+                    <div class="style-name">吉卜力风</div>
+                    <div class="style-desc">日系手绘治愈动漫 · 唯美浪漫</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <div class="upload-label-row">
+                <span class="label-text">上传相关人物的全身正面照片 <em class="req">*</em></span>
+                <span id="charPhotoCountTag" class="upload-count-tag">已选 0 / 6 张</span>
+              </div>
+              <p class="field-hint">请上传出镜人物清晰、光线均匀、无遮挡的<strong>全身正面照片</strong>（1–6 张；多人出镜请分别上传单人全身正面照，并在下方填好人物身份）</p>
+              <label class="dropzone" for="charPhotoInput">
+                <input id="charPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" multiple />
+                <span class="dropzone-icon">＋</span>
+                <span class="dropzone-title">点击上传人物全身正面照（1–6 张）</span>
+                <span class="dropzone-sub">支持 JPG / PNG / WebP / HEIC · 每张可标注人物身份</span>
+              </label>
+              <div id="charPhotoGrid" class="char-grid"></div>
+            </div>
+
+            <label class="field" style="margin-top: 14px;">
+              <span class="label-text">画面场景 / 服装细节补充（选填）</span>
+              <textarea id="aiExtraNote" name="aiExtraNote" rows="2" maxlength="1000" placeholder="例如：希望出现海边夕阳、保留人物戴黑框眼镜特征、穿米白色毛衣或婚纱礼服等"></textarea>
+            </label>
+          </section>
+
+          <!-- Dynamic Section C: 8-inch Singing Photo Frame -->
+          <section id="frameSection" class="form-card dynamic-card hidden">
+            <div class="section-head">
+              <span class="sec-num">框</span>
+              <div>
+                <h2 class="sec-title">8寸会唱歌音乐相框寄送信息</h2>
+                <p class="sec-sub">内置充电播放器预装专属歌曲，一按即唱；采用防震安全包装包邮发出（不支持封面加字）</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="upload-label-row">
+                <span class="label-text">上传 1 张相框高清封面照片 <em class="req">*</em></span>
+                <span id="coverPhotoCountTag" class="upload-count-tag">未选择</span>
+              </div>
+              <p class="field-hint">建议提供清晰原图，将直接印制为 8寸木质相框封面画面（不支持额外定制封面文字）</p>
+              <label class="dropzone" for="coverPhotoInput">
+                <input id="coverPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" />
+                <span class="dropzone-icon">＋</span>
+                <span class="dropzone-title">点击选择 1 张相框封面照片</span>
+                <span class="dropzone-sub">支持 JPG / PNG / WebP / HEIC · 上限 25 MB</span>
+              </label>
+              <div id="coverPhotoPreview" class="cover-preview-wrap"></div>
+            </div>
+
+            <div class="field-row" style="margin-top: 14px;">
+              <label class="field">
+                <span class="label-text">收货人姓名 <em class="req">*</em></span>
+                <input id="shippingName" name="shippingName" type="text" maxlength="60" placeholder="收件人真实姓名" />
+              </label>
+              <label class="field">
+                <span class="label-text">收货手机号 <em class="req">*</em></span>
+                <input id="shippingPhone" name="shippingPhone" type="tel" maxlength="40" placeholder="用于接收物流通知" />
+              </label>
+            </div>
+
+            <label class="field" style="margin-top: 12px;">
+              <span class="label-text">详细收货地址 <em class="req">*</em></span>
+              <textarea id="shippingAddress" name="shippingAddress" rows="2" maxlength="300" placeholder="省 / 市 / 区 / 街道门牌号"></textarea>
+            </label>
+          </section>
+
+          <!-- Section 5: Privacy & Confirmation -->
+          <section class="form-card">
+            <div class="section-head">
+              <span class="sec-num">末</span>
+              <div>
+                <h2 class="sec-title">隐私授权与下单确认</h2>
+                <p class="sec-sub">您的照片与故事严格保密，未经许可绝不外传</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label-text">作品展示授权</span>
+              <div class="radio-stack">
+                <label class="radio-row">
+                  <input type="radio" name="allowShowcase" value="false" checked />
+                  <span><strong>严格保密</strong>，照片与作品仅用于本次制作，绝不公开展示（默认）</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="allowShowcase" value="true" />
+                  <span>允许在<strong>隐藏姓名/打码隐私</strong>后，作为作品音频或片段案例展示</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="checkbox-card confirm-box" style="margin-top: 14px;">
+              <input type="checkbox" id="agreedNotice" name="agreedNotice" />
+              <div>
+                <div class="check-title">我已了解并确认定制须知 <em class="req">*</em></div>
+                <div class="check-desc">本服务为人工采风作词把关 + AI 辅助编曲/画面 + 人工精修，含成品歌 2 选 1 试听与 1 次免费微调；启动制作后不退定金，定制音乐相框非质量问题不退换。</div>
+              </div>
+            </label>
+
+            <!-- Upload progress -->
+            <div id="submitProgressWrap" class="progress-wrap hidden">
+              <div class="progress-head">
+                <span id="submitProgressLabel">正在提交采风单…</span>
+                <span id="submitProgressPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="submitProgressFill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <p id="formError" class="error-box hidden" role="alert"></p>
+
+            <button id="submitBtn" class="submit-btn" type="submit">提交故事采风表 · 生成排单编号</button>
+          </section>
+        </form>
+
+        <!-- Success Receipt View -->
+        <section id="receiptView" class="form-card receipt-card hidden" aria-live="polite">
+          <div class="receipt-icon">✓</div>
+          <h2 class="receipt-title">故事采风表已收到！</h2>
+          <p class="receipt-sub">请复制下方专属采风编号发给客服，我们核对定金后立即为您排期创作</p>
+
+          <div class="receipt-code-box">
+            <span class="receipt-code-label">您的专属采风编号</span>
+            <div class="receipt-code-val" id="receiptIdText">IN-20261228-0000</div>
+            <button id="copyReceiptBtn" type="button" class="copy-code-btn">一键复制编号与摘要</button>
+          </div>
+
+          <div id="receiptSummary" class="receipt-summary"></div>
+
+          <div class="receipt-actions">
+            <a class="btn-secondary" href="/menu">返回查看定制菜单</a>
+            <button id="newIntakeBtn" type="button" class="btn-outline">再填写一份采风表</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/intake.js"></script>
+</body>
+</html>
