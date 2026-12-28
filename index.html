@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f131c" />
+  <title>音乐交付试听</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="track-meta">
+        <div class="title-row">
+          <h1 id="songTitle" class="song-title">加载中…</h1>
+          <span id="songVersion" class="version-pill hidden"></span>
+        </div>
+        <p id="songSubtitle" class="song-subtitle"></p>
+      </div>
+
+      <div class="top-actions">
+        <a id="downloadBtn" class="download-btn hidden" href="#" download>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>下载</span>
+        </a>
+        <span id="previewOnlyBadge" class="preview-badge hidden">仅试听</span>
+      </div>
+    </header>
+
+    <!-- Subtle Status Bar -->
+    <div class="meta-strip">
+      <span id="vinylDot" class="vinyl-dot" aria-hidden="true"></span>
+      <span id="lyricsModeTag" class="mode-tag">准备就绪</span>
+      <span id="songIdTag" class="id-tag"></span>
+    </div>
+
+    <!-- Floating Spinning Vinyl Record -->
+    <section class="vinyl-stage" aria-label="黑胶唱片封面">
+      <div id="vinylFloatWrap" class="vinyl-float-wrap">
+        <div class="vinyl-halo" aria-hidden="true"></div>
+        <button id="vinylDisc" class="vinyl-disc" type="button" title="点击播放或暂停" aria-label="点击唱片播放或暂停">
+          <span class="vinyl-sheen" aria-hidden="true"></span>
+          <span class="vinyl-label-ring">
+            <img id="coverImg" class="vinyl-cover" alt="歌曲封面" />
+            <span class="vinyl-spindle" aria-hidden="true"></span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Scrolling Lyrics Viewport -->
+    <section class="lyrics-stage" aria-label="滚动歌词">
+      <div id="lyricsContainer" class="lyrics-scroll">
+        <div class="lyrics-spacer"></div>
+        <div id="lyricsList" class="lyrics-list">
+          <p class="lyric-empty">正在加载歌词…</p>
+        </div>
+        <div class="lyrics-spacer"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-panel">
+      <div class="progress-wrap">
+        <span id="currentTime" class="time-label">00:00</span>
+        <div class="slider-track">
+          <div id="progressFill" class="slider-fill"></div>
+          <input id="progressSlider" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度" />
+        </div>
+        <span id="totalTime" class="time-label">00:00</span>
+      </div>
+
+      <div class="transport-row">
+        <button id="loopBtn" class="icon-btn" type="button" title="切换循环模式" aria-label="切换循环模式">
+          <svg id="loopIconAll" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <svg id="loopIconOne" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            <text x="12" y="15" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">1</text>
+          </svg>
+        </button>
+
+        <button id="prevBtn" class="icon-btn" type="button" title="上一首" aria-label="上一首">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
+          </svg>
+        </button>
+
+        <button id="playPauseBtn" class="play-btn" type="button" title="播放/暂停" aria-label="播放或暂停">
+          <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+          <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+          </svg>
+        </button>
+
+        <button id="nextBtn" class="icon-btn" type="button" title="下一首" aria-label="下一首">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"></path>
+          </svg>
+        </button>
+
+        <button id="playlistBtn" class="icon-btn playlist-trigger" type="button" title="歌单列表" aria-label="打开歌单列表">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="15" y2="12"></line>
+            <line x1="4" y1="18" x2="12" y2="18"></line>
+          </svg>
+          <span id="playlistCount" class="count-badge hidden">0</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Slide-Up Playlist Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="playlistDrawer" class="playlist-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>交付曲目列表</h2>
+      <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="关闭列表">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul id="playlistItems" class="playlist-items"></ul>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <audio id="audioEl" preload="metadata" playsinline></audio>
+
+  <script src="/js/lrc-parser.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

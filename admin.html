@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>曲库交付管理后台</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Login View -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1>曲库交付管理后台</h1>
+      <p class="login-sub">请登录以管理歌曲、下载权限与客户分享链接</p>
+      <form id="loginForm" class="form-stack">
+        <label class="field">
+          <span>账号</span>
+          <input id="loginUsername" type="text" autocomplete="username" required placeholder="输入管理员账号" />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="输入管理密码" />
+        </label>
+        <p id="loginError" class="error-text hidden"></p>
+        <button id="loginSubmitBtn" class="btn-primary" type="submit">登录后台</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <div id="dashboardView" class="dashboard hidden">
+    <header class="admin-header">
+      <div>
+        <h1>曲库交付管理后台</h1>
+        <p class="header-sub">上传与编辑音乐 / MV 视频、实时控制下载权限与勾选生成客户交付链接</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn-ghost" href="/" target="_blank" rel="noopener">预览音乐</a>
+        <a class="btn-ghost" href="/mv" target="_blank" rel="noopener">预览 MV</a>
+        <span id="currentUserTag" class="user-tag"></span>
+        <button id="logoutBtn" class="btn-ghost" type="button">退出登录</button>
+      </div>
+    </header>
+
+    <!-- Section Tabs -->
+    <nav class="admin-tabs" role="tablist" aria-label="内容类型切换">
+      <button id="tabSongsBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+        <span>音乐曲库</span>
+        <span id="tabSongsCount" class="tab-count">0</span>
+      </button>
+      <button id="tabVideosBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
+        <span>MV 视频</span>
+        <span id="tabVideosCount" class="tab-count">0</span>
+      </button>
+    </nav>
+
+    <div id="songsTabPane" class="admin-grid">
+      <!-- Upload Panel -->
+      <section class="panel upload-panel">
+        <h2 class="panel-title">上传新歌曲</h2>
+        <form id="uploadForm" class="form-stack">
+          <label class="field">
+            <span>歌名 <em class="req">*</em></span>
+            <input id="upTitle" name="title" type="text" required placeholder="例如：云朵小船" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>版本标签（选填）</span>
+              <input id="upVersion" name="version" type="text" placeholder="例如：版本 A / 定稿版" />
+            </label>
+            <label class="field">
+              <span>自定义 ID（留空自动生成）</span>
+              <input id="upId" name="id" type="text" placeholder="如 cloud-boat-03" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>副标题 / 备注（选填）</span>
+            <input id="upSubtitle" name="subtitle" type="text" placeholder="例如：小糯米专属摇篮曲" />
+          </label>
+
+          <label class="field">
+            <span>音频文件（MP3 / WAV / M4A）<em class="req">*</em></span>
+            <input id="upAudio" name="audioFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" required />
+          </label>
+
+          <label class="field">
+            <span>唱片封面图片（JPG / PNG / WebP，选填，留空从图库随机选）</span>
+            <input id="upCover" name="coverFile" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+          </label>
+
+          <label class="field">
+            <span>歌词文件（.lrc / .txt，选填）</span>
+            <input id="upLyricsFile" name="lyricsFile" type="file" accept=".lrc,.txt,text/plain" />
+          </label>
+
+          <label class="field">
+            <span>或直接粘贴歌词（支持 LRC 时间轴或纯文本）</span>
+            <textarea id="upLyricsText" name="lyricsText" rows="6" placeholder="粘贴歌词正文（若上方同时选了歌词文件，以文件为准）"></textarea>
+          </label>
+
+          <label class="toggle-inline">
+            <input id="upAllowDownload" name="allowDownload" type="checkbox" />
+            <span>上传后立即开放客户下载权限</span>
+          </label>
+
+          <button id="uploadSubmitBtn" class="btn-primary" type="submit">上传并加入曲库</button>
+        </form>
+      </section>
+
+      <!-- Song List & Share Panel -->
+      <section class="panel list-panel">
+        <div class="list-top">
+          <h2 class="panel-title">曲库列表 <span id="songTotalBadge" class="count-pill">0</span></h2>
+          <div class="search-sort-row">
+            <input id="searchInput" class="search-input" type="search" placeholder="搜索歌名、版本、备注或 ID…" />
+            <button id="sortOrderBtn" class="btn-ghost" type="button" title="切换按时间排序">最新优先 ↓</button>
+          </div>
+        </div>
+
+        <!-- Batch Selection & Share Bar -->
+        <div class="batch-bar">
+          <label class="check-all-label">
+            <input id="selectAllCheckbox" type="checkbox" />
+            <span>全选当前</span>
+          </label>
+          <span id="selectedCountText" class="selected-text">已选 0 首</span>
+          <div class="batch-actions">
+            <button id="clearSelectBtn" class="btn-ghost btn-sm" type="button" disabled>清空</button>
+            <button id="generateShareBtn" class="btn-primary btn-sm" type="button" disabled>一键生成分享链接</button>
+          </div>
+        </div>
+
+        <!-- Generated Share Link Box -->
+        <div id="shareResultBox" class="share-box hidden">
+          <div class="share-box-head">
+            <span id="shareResultTitle">已生成交付链接</span>
+            <button id="closeShareBoxBtn" class="btn-link" type="button">收起</button>
+          </div>
+          <div class="share-url-row">
+            <input id="shareUrlInput" type="text" readonly />
+            <button id="copyShareUrlBtn" class="btn-primary btn-sm" type="button">复制链接</button>
+          </div>
+        </div>
+
+        <!-- Songs List -->
+        <div id="adminSongList" class="song-list">
+          <p class="empty-tip">正在加载曲库…</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- MV Videos Tab Pane -->
+    <div id="videosTabPane" class="admin-grid hidden">
+      <!-- Upload MV Panel -->
+      <section class="panel upload-panel">
+        <h2 class="panel-title">上传新 MV 视频</h2>
+        <form id="mvUploadForm" class="form-stack">
+          <label class="field">
+            <span>MV 标题 <em class="req">*</em></span>
+            <input id="mvUpTitle" name="title" type="text" required placeholder="例如：云朵小船 MV" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>版本标签（选填）</span>
+              <input id="mvUpVersion" name="version" type="text" placeholder="例如：横屏正式版 / 竖屏版" />
+            </label>
+            <label class="field">
+              <span>自定义 ID（留空自动生成）</span>
+              <input id="mvUpId" name="id" type="text" placeholder="如 cloud-boat-mv-01" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>副标题 / 备注（选填）</span>
+            <input id="mvUpSubtitle" name="subtitle" type="text" placeholder="例如：小糯米专属纪念 MV" />
+          </label>
+
+          <label class="field">
+            <span>视频文件（MP4 / MOV / WebM，上限 500 MB）<em class="req">*</em></span>
+            <input id="mvUpVideo" name="videoFile" type="file" accept=".mp4,.mov,.webm,.m4v,.mkv,.avi,video/*" required />
+          </label>
+
+          <label class="field">
+            <span>视频封面图（JPG / PNG / WebP，选填，留空使用视频首帧）</span>
+            <input id="mvUpCover" name="coverFile" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+          </label>
+
+          <label class="toggle-inline">
+            <input id="mvUpAllowDownload" name="allowDownload" type="checkbox" />
+            <span>上传后立即开放客户下载权限</span>
+          </label>
+
+          <div id="mvUploadProgressWrap" class="upload-progress hidden">
+            <div class="upload-progress-track">
+              <div id="mvUploadProgressFill" class="upload-progress-fill"></div>
+            </div>
+            <span id="mvUploadProgressText" class="upload-progress-text">0%</span>
+          </div>
+
+          <p id="mvUploadError" class="error-text hidden"></p>
+
+          <button id="mvUploadSubmitBtn" class="btn-primary" type="submit">上传并加入 MV 列表</button>
+        </form>
+      </section>
+
+      <!-- MV List & Share Panel -->
+      <section class="panel list-panel">
+        <div class="list-top">
+          <h2 class="panel-title">MV 视频列表 <span id="mvTotalBadge" class="count-pill">0</span></h2>
+          <div class="search-sort-row">
+            <input id="mvSearchInput" class="search-input" type="search" placeholder="搜索 MV 标题、版本、备注或 ID…" />
+            <button id="mvSortOrderBtn" class="btn-ghost" type="button" title="切换按时间排序">最新优先 ↓</button>
+          </div>
+        </div>
+
+        <!-- Batch Selection & Share Bar -->
+        <div class="batch-bar">
+          <label class="check-all-label">
+            <input id="mvSelectAllCheckbox" type="checkbox" />
+            <span>全选当前</span>
+          </label>
+          <span id="mvSelectedCountText" class="selected-text">已选 0 个</span>
+          <div class="batch-actions">
+            <button id="mvClearSelectBtn" class="btn-ghost btn-sm" type="button" disabled>清空</button>
+            <button id="mvGenerateShareBtn" class="btn-primary btn-sm" type="button" disabled>一键生成分享链接</button>
+          </div>
+        </div>
+
+        <!-- Generated MV Share Link Box -->
+        <div id="mvShareResultBox" class="share-box hidden">
+          <div class="share-box-head">
+            <span id="mvShareResultTitle">已生成 MV 交付链接</span>
+            <button id="mvCloseShareBoxBtn" class="btn-link" type="button">收起</button>
+          </div>
+          <div class="share-url-row">
+            <input id="mvShareUrlInput" type="text" readonly />
+            <button id="mvCopyShareUrlBtn" class="btn-primary btn-sm" type="button">复制链接</button>
+          </div>
+        </div>
+
+        <!-- Videos List -->
+        <div id="adminVideoList" class="song-list">
+          <p class="empty-tip">正在加载 MV 列表…</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Edit Song Modal -->
+  <div id="editModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-head-info">
+          <h2 id="editModalTitle">编辑歌曲</h2>
+          <span id="editSongIdBadge" class="song-id-pill"></span>
+        </div>
+        <button id="closeEditModalBtn" class="modal-close-btn" type="button" aria-label="关闭">&times;</button>
+      </div>
+
+      <form id="editForm" class="modal-form">
+        <div class="modal-body">
+          <!-- Basic Info -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">基本信息</h3>
+            <div class="form-stack">
+              <label class="field">
+                <span>歌名 <em class="req">*</em></span>
+                <input id="editTitle" name="title" type="text" required placeholder="输入歌曲名称" />
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>版本标签</span>
+                  <input id="editVersion" name="version" type="text" placeholder="例如：版本 A / 定稿版" />
+                </label>
+                <label class="field">
+                  <span>客户下载文件名</span>
+                  <input id="editDownloadName" name="downloadName" type="text" placeholder="留空自动按歌名生成" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>副标题 / 备注</span>
+                <input id="editSubtitle" name="subtitle" type="text" placeholder="例如：小糯米专属摇篮曲" />
+              </label>
+
+              <label class="toggle-inline">
+                <input id="editAllowDownload" name="allowDownload" type="checkbox" />
+                <span>允许客户下载该歌曲</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Cover Image -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">唱片封面图片</h3>
+            <div class="cover-editor-row">
+              <div class="cover-preview-box">
+                <img id="editCoverPreview" class="cover-preview-img hidden" alt="封面预览" />
+                <div id="editCoverPlaceholder" class="cover-placeholder">
+                  <span>随机默认</span>
+                </div>
+              </div>
+              <div class="cover-editor-controls">
+                <p id="editCoverStatus" class="resource-status"></p>
+                <input id="editCoverFile" name="coverFile" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+                <div class="inline-actions">
+                  <button id="clearNewCoverBtn" class="btn-ghost btn-sm hidden" type="button">取消新封面</button>
+                  <button id="removeCoverBtn" class="btn-danger btn-sm hidden" type="button">恢复随机默认封面</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audio Resource -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">音频资源（MP3 / WAV / M4A 等）</h3>
+            <div class="form-stack">
+              <p id="editAudioStatus" class="resource-status"></p>
+              <audio id="editAudioPreview" class="audio-preview" controls preload="none"></audio>
+              <label class="field">
+                <span>更换音频文件（不选择则保留当前音频）</span>
+                <input id="editAudioFile" name="audioFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,audio/*" />
+              </label>
+              <div class="inline-actions">
+                <span id="editNewAudioHint" class="hint-accent hidden"></span>
+                <button id="clearNewAudioBtn" class="btn-ghost btn-sm hidden" type="button">取消更换音频</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lyrics -->
+          <div class="edit-section">
+            <div class="section-title-row">
+              <h3 class="edit-section-title">歌词内容</h3>
+              <button id="clearLyricsBtn" class="btn-link" type="button">清空歌词</button>
+            </div>
+            <div class="form-stack">
+              <p id="editLyricsStatus" class="resource-status"></p>
+              <label class="field">
+                <span>上传新歌词文件替换（.lrc / .txt，选填）</span>
+                <input id="editLyricsFile" name="lyricsFile" type="file" accept=".lrc,.txt,text/plain" />
+              </label>
+              <div class="inline-actions">
+                <span id="editNewLyricsHint" class="hint-accent hidden"></span>
+                <button id="clearNewLyricsBtn" class="btn-ghost btn-sm hidden" type="button">取消歌词文件</button>
+              </div>
+              <label class="field">
+                <span>在线编辑歌词（支持 LRC 时间轴或纯文本；留空保存将清除歌词）</span>
+                <textarea id="editLyricsText" name="lyricsText" rows="8" placeholder="在此直接修改或粘贴歌词正文…"></textarea>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <p id="editFormError" class="error-text hidden"></p>
+          <div class="modal-footer-btns">
+            <button id="cancelEditBtn" class="btn-ghost" type="button">取消</button>
+            <button id="saveEditBtn" class="btn-primary" type="submit">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit MV Video Modal -->
+  <div id="editVideoModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editVideoModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-head-info">
+          <h2 id="editVideoModalTitle">编辑 MV 视频</h2>
+          <span id="editVideoIdBadge" class="song-id-pill"></span>
+        </div>
+        <button id="closeEditVideoModalBtn" class="modal-close-btn" type="button" aria-label="关闭">&times;</button>
+      </div>
+
+      <form id="editVideoForm" class="modal-form">
+        <div class="modal-body">
+          <!-- Basic Info -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">基本信息</h3>
+            <div class="form-stack">
+              <label class="field">
+                <span>MV 标题 <em class="req">*</em></span>
+                <input id="editVideoTitle" name="title" type="text" required placeholder="输入 MV 标题" />
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>版本标签</span>
+                  <input id="editVideoVersion" name="version" type="text" placeholder="例如：横屏正式版 / 竖屏版" />
+                </label>
+                <label class="field">
+                  <span>客户下载文件名</span>
+                  <input id="editVideoDownloadName" name="downloadName" type="text" placeholder="留空自动按标题生成" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>副标题 / 备注</span>
+                <input id="editVideoSubtitle" name="subtitle" type="text" placeholder="例如：小糯米专属纪念 MV" />
+              </label>
+
+              <label class="toggle-inline">
+                <input id="editVideoAllowDownload" name="allowDownload" type="checkbox" />
+                <span>允许客户下载该 MV 视频</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Video Cover -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">视频封面图</h3>
+            <div class="cover-editor-row">
+              <div class="cover-preview-box">
+                <img id="editVideoCoverPreview" class="cover-preview-img hidden" alt="封面预览" />
+                <div id="editVideoCoverPlaceholder" class="cover-placeholder">
+                  <span>视频首帧</span>
+                </div>
+              </div>
+              <div class="cover-editor-controls">
+                <p id="editVideoCoverStatus" class="resource-status"></p>
+                <input id="editVideoCoverFile" name="coverFile" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+                <div class="inline-actions">
+                  <button id="clearNewVideoCoverBtn" class="btn-ghost btn-sm hidden" type="button">取消新封面</button>
+                  <button id="removeVideoCoverBtn" class="btn-danger btn-sm hidden" type="button">移除自定义封面</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video File -->
+          <div class="edit-section">
+            <h3 class="edit-section-title">视频资源（MP4 / MOV / WebM 等）</h3>
+            <div class="form-stack">
+              <p id="editVideoFileStatus" class="resource-status"></p>
+              <video id="editVideoPreview" class="video-preview" controls playsinline preload="none"></video>
+              <label class="field">
+                <span>更换视频文件（不选择则保留当前视频）</span>
+                <input id="editVideoFile" name="videoFile" type="file" accept=".mp4,.mov,.webm,.m4v,.mkv,.avi,video/*" />
+              </label>
+              <div class="inline-actions">
+                <span id="editNewVideoHint" class="hint-accent hidden"></span>
+                <button id="clearNewVideoBtn" class="btn-ghost btn-sm hidden" type="button">取消更换视频</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="mvEditProgressWrap" class="upload-progress hidden">
+            <div class="upload-progress-track">
+              <div id="mvEditProgressFill" class="upload-progress-fill"></div>
+            </div>
+            <span id="mvEditProgressText" class="upload-progress-text">0%</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <p id="editVideoFormError" class="error-text hidden"></p>
+          <div class="modal-footer-btns">
+            <button id="cancelEditVideoBtn" class="btn-ghost" type="button">取消</button>
+            <button id="saveEditVideoBtn" class="btn-primary" type="submit">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

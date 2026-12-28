@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f131c" />
+  <title>MV 视频交付观看</title>
+  <link rel="stylesheet" href="/css/mv.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="mv-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="track-meta">
+        <div class="title-row">
+          <h1 id="videoTitle" class="song-title">加载中…</h1>
+          <span id="videoVersion" class="version-pill hidden"></span>
+        </div>
+        <p id="videoSubtitle" class="song-subtitle"></p>
+      </div>
+
+      <div class="top-actions">
+        <a id="downloadBtn" class="download-btn hidden" href="#" download>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>下载</span>
+        </a>
+        <span id="previewOnlyBadge" class="preview-badge hidden">仅观看</span>
+      </div>
+    </header>
+
+    <!-- Status Strip -->
+    <div class="meta-strip">
+      <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+      <span id="videoStatusTag" class="mode-tag">准备就绪</span>
+      <span id="videoSizeTag" class="size-tag hidden"></span>
+      <span id="videoIdTag" class="id-tag"></span>
+    </div>
+
+    <!-- Video Stage -->
+    <section class="video-stage" aria-label="MV 视频播放区">
+      <div id="videoFrame" class="video-frame">
+        <video
+          id="videoEl"
+          class="mv-video"
+          controls
+          playsinline
+          webkit-playsinline
+          preload="metadata"
+          controlsList="nodownload"
+        ></video>
+        <div id="emptyState" class="empty-state hidden">
+          <p id="emptyMessage">暂无可观看的 MV 视频</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Controls -->
+    <footer class="mv-controls">
+      <div class="transport-row">
+        <button id="loopBtn" class="icon-btn" type="button" title="切换循环模式" aria-label="切换循环模式">
+          <svg id="loopIconAll" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <svg id="loopIconOne" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            <text x="12" y="15" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">1</text>
+          </svg>
+        </button>
+
+        <div class="switch-group">
+          <button id="prevBtn" class="nav-pill-btn" type="button" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path>
+            </svg>
+            <span>上一个</span>
+          </button>
+          <span id="indexIndicator" class="index-indicator">0 / 0</span>
+          <button id="nextBtn" class="nav-pill-btn" type="button" disabled>
+            <span>下一个</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button id="playlistBtn" class="icon-btn playlist-trigger" type="button" title="视频列表" aria-label="打开视频列表">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="15" y2="12"></line>
+            <line x1="4" y1="18" x2="12" y2="18"></line>
+          </svg>
+          <span id="playlistCount" class="count-badge hidden">0</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Slide-Up Video List Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="playlistDrawer" class="playlist-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>交付视频列表</h2>
+      <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="关闭列表">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <ul id="playlistItems" class="playlist-items"></ul>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/mv-player.js"></script>
+</body>
+</html>

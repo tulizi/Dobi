@@ -1,0 +1,53 @@
+{
+  "siteTitle": "音乐交付试听",
+  "songs": [
+    {
+      "id": "cloud-boat-01",
+      "title": "云朵小船",
+      "version": "版本 A",
+      "subtitle": "小糯米专属摇篮曲",
+      "audioFile": "cloud-boat-01.mp3",
+      "lyricsFile": "cloud-boat-01.txt",
+      "downloadName": "云朵小船_版本A.mp3",
+      "allowDownload": true,
+      "createdAt": "2026-12-03T20:56:00+08:00"
+    },
+    {
+      "id": "cloud-boat-02",
+      "title": "云朵小船",
+      "version": "版本 B",
+      "subtitle": "小糯米专属摇篮曲",
+      "audioFile": "cloud-boat-02.mp3",
+      "lyricsFile": "cloud-boat-02.txt",
+      "downloadName": "云朵小船_版本B.mp3",
+      "allowDownload": false,
+      "createdAt": "2026-12-03T20:56:30+08:00",
+      "coverFile": "cloud-boat-02-cover.jpg"
+    },
+    {
+      "id": "song-20261215-4353",
+      "title": "小月亮明亮亮",
+      "version": "",
+      "subtitle": "",
+      "audioFile": "song-20261215-4353.mp3",
+      "lyricsFile": "song-20261215-4353.txt",
+      "coverFile": "song-20261215-4353-cover.jpg",
+      "downloadName": "小月亮明亮亮.mp3",
+      "allowDownload": false,
+      "createdAt": "2026-12-15T21:56:57+08:00"
+    }
+  ],
+  "videos": [
+    {
+      "id": "mv-20261215-4a31",
+      "title": "小月亮纪念MV",
+      "version": "",
+      "subtitle": "",
+      "videoFile": "mv-20261215-4a31.mov",
+      "coverFile": "mv-20261215-4a31-cover.jpg",
+      "downloadName": "小月亮纪念MV.mov",
+      "allowDownload": false,
+      "createdAt": "2026-12-15T21:43:56+08:00"
+    }
+  ]
+}

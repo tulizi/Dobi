@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Runtime logs and pid
+server.log
+server.pid
+*.log
+*.pid
+
+# macOS metadata
+.DS_Store
+._*
+
+# Uploaded media files (keep code and configs)
+videos/*
+songs/*
+!songs/config.json
+!songs/admin.json
