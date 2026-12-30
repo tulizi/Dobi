@@ -306,6 +306,32 @@
             </div>
           </section>
 
+          <!-- Dynamic Section 0: Song Playback Cover (for song-only packages) -->
+          <section id="songCoverSection" class="form-card dynamic-card hidden">
+            <div class="section-head">
+              <span class="sec-num">封</span>
+              <div>
+                <h2 class="sec-title">歌曲播放页封面照片</h2>
+                <p class="sec-sub">将展示在专属在线听歌链接的唱片封面上，打开即见温暖回忆</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="upload-label-row">
+                <span class="label-text">上传 1 张封面照片 <em class="req">*</em></span>
+                <span id="songCoverCountTag" class="upload-count-tag">未选择</span>
+              </div>
+              <p class="field-hint">建议选择主体居中、光线清晰的照片，支持 JPG / PNG / WebP / HEIC（上限 25 MB）</p>
+              <label class="dropzone" for="songCoverInput">
+                <input id="songCoverInput" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" />
+                <span class="dropzone-icon">＋</span>
+                <span class="dropzone-title">点击选择 1 张歌曲播放页封面照片</span>
+                <span class="dropzone-sub">支持 JPG / PNG / WebP / HEIC · 原图上传不压缩</span>
+              </label>
+              <div id="songCoverPreview" class="cover-preview-wrap"></div>
+            </div>
+          </section>
+
           <!-- Dynamic Section A: Photo MV Materials -->
           <section id="photoMvSection" class="form-card dynamic-card hidden">
             <div class="section-head">

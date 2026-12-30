@@ -74,12 +74,17 @@
   const vocalChips = document.getElementById("vocalChips");
   const languageChips = document.getElementById("languageChips");
 
+  const songCoverSection = document.getElementById("songCoverSection");
   const photoMvSection = document.getElementById("photoMvSection");
   const aiMvSection = document.getElementById("aiMvSection");
   const frameSection = document.getElementById("frameSection");
 
   const photoAspectChips = document.getElementById("photoAspectChips");
   const aiAspectChips = document.getElementById("aiAspectChips");
+
+  const songCoverInput = document.getElementById("songCoverInput");
+  const songCoverPreview = document.getElementById("songCoverPreview");
+  const songCoverCountTag = document.getElementById("songCoverCountTag");
 
   const mvPhotoInput = document.getElementById("mvPhotoInput");
   const mvPhotoGrid = document.getElementById("mvPhotoGrid");
@@ -108,6 +113,7 @@
   let mvPhotos = []; // [{ id, file, url }]
   let charPhotos = []; // [{ id, file, url, note }]
   let coverPhoto = null; // { file, url }
+  let songCoverPhoto = null; // { file, url }
   let lastReceiptText = "";
   let toastTimer = null;
 
@@ -153,13 +159,17 @@
     const meta = PACKAGE_META[code] || PACKAGE_META.pkg02_photo_mv;
     const addFrame = Boolean(meta.allowAddFrame && addFrameCheckbox.checked);
     const needsFrame = Boolean(meta.includesFrame || addFrame);
+    const needsPhotoMv = Boolean(meta.needsPhotoMv);
+    const needsAiMv = Boolean(meta.needsAiMv);
+    const needsSongCover = Boolean(!needsFrame && !needsPhotoMv && !needsAiMv);
     return {
       code,
       meta,
       addFrame,
       needsFrame,
-      needsPhotoMv: Boolean(meta.needsPhotoMv),
-      needsAiMv: Boolean(meta.needsAiMv),
+      needsPhotoMv,
+      needsAiMv,
+      needsSongCover,
     };
   }
 
@@ -179,6 +189,7 @@
     }
 
     // Dynamic material sections
+    songCoverSection.classList.toggle("hidden", !st.needsSongCover);
     photoMvSection.classList.toggle("hidden", !st.needsPhotoMv);
     aiMvSection.classList.toggle("hidden", !st.needsAiMv);
     frameSection.classList.toggle("hidden", !st.needsFrame);
@@ -394,6 +405,52 @@
     renderCharPhotos();
   });
 
+  // Render Song Playback Cover Photo (for song-only packages)
+  function renderSongCoverPhoto() {
+    songCoverPreview.innerHTML = "";
+    if (!songCoverPhoto) {
+      songCoverCountTag.textContent = "未选择";
+      return;
+    }
+    songCoverCountTag.textContent = "已选择 1 张";
+    const card = document.createElement("div");
+    card.className = "cover-card";
+    const thumb = songCoverPhoto.url
+      ? `<img src="${songCoverPhoto.url}" alt="歌曲封面预览" />`
+      : `<div style="width:68px;height:68px;border-radius:9px;background:#F4EAE0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7D6857;">HEIC</div>`;
+    card.innerHTML = `
+      ${thumb}
+      <div class="cover-meta">
+        <div class="cover-name">${escapeHtml(songCoverPhoto.file.name)}</div>
+        <div class="cover-size">${formatSize(songCoverPhoto.file.size)}</div>
+      </div>
+      <button type="button" class="btn-remove-inline">移除</button>
+    `;
+    card.querySelector(".btn-remove-inline").addEventListener("click", () => {
+      if (songCoverPhoto && songCoverPhoto.url) URL.revokeObjectURL(songCoverPhoto.url);
+      songCoverPhoto = null;
+      renderSongCoverPhoto();
+    });
+    songCoverPreview.appendChild(card);
+  }
+
+  songCoverInput.addEventListener("change", () => {
+    const file = songCoverInput.files && songCoverInput.files[0];
+    songCoverInput.value = "";
+    if (!file) return;
+    const err = validatePhotoFile(file);
+    if (err) {
+      showToast(err);
+      return;
+    }
+    if (songCoverPhoto && songCoverPhoto.url) URL.revokeObjectURL(songCoverPhoto.url);
+    songCoverPhoto = {
+      file,
+      url: isPreviewableImage(file) ? URL.createObjectURL(file) : "",
+    };
+    renderSongCoverPhoto();
+  });
+
   // Render Cover Photo
   function renderCoverPhoto() {
     coverPhotoPreview.innerHTML = "";
@@ -576,6 +633,9 @@
     if (!storyMoments) return showError("请填写 2–3 件难忘的具体小事或回忆");
     if (!coreMessage) return showError("请填写最想借这首歌对 TA 说的一句话");
 
+    if (st.needsSongCover && !songCoverPhoto) {
+      return showError("请上传 1 张照片作为歌曲播放页封面");
+    }
     if (st.needsPhotoMv && mvPhotos.length < 1) {
       return showError("请至少上传 1 张照片 MV 素材（建议 8–25 张）");
     }
@@ -593,6 +653,9 @@
 
     // Collect upload queue
     const uploadQueue = [];
+    if (st.needsSongCover && songCoverPhoto) {
+      uploadQueue.push({ category: "song_cover", file: songCoverPhoto.file, note: "" });
+    }
     if (st.needsPhotoMv) {
       mvPhotos.forEach((p) => uploadQueue.push({ category: "mv_photo", file: p.file, note: "" }));
     }

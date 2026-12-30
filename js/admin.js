@@ -694,6 +694,10 @@
         </div>
       `;
 
+      if ((files.song_cover && files.song_cover.length) || it.needsSongCover) {
+        html += renderIntakePhotoGroup("歌曲播放页封面照", files.song_cover);
+      }
+
       if (it.needsPhotoMv) {
         html += `
           <div class="edit-section">
@@ -765,6 +769,7 @@
       card.className = "intake-card";
       const fc = it.fileCounts || {};
       const fileTags = [];
+      if (fc.song_cover) fileTags.push(`播放封面 ${fc.song_cover}张`);
       if (fc.mv_photo) fileTags.push(`照片MV ${fc.mv_photo}张`);
       if (fc.character_photo) fileTags.push(`人物照 ${fc.character_photo}张`);
       if (fc.frame_cover) fileTags.push(`相框封面 ${fc.frame_cover}张`);

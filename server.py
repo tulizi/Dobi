@@ -67,6 +67,7 @@ INTAKE_PHOTO_MIME_TO_EXT = {
 }
 MAX_INTAKE_PHOTO_BYTES = 25 * 1024 * 1024  # 25 MB per photo
 INTAKE_CATEGORY_META: Dict[str, Tuple[str, int]] = {
+    "song_cover": ("song_cover", 1),
     "frame_cover": ("cover", 1),
     "mv_photo": ("mv_photos", 30),
     "character_photo": ("character_photos", 6),
@@ -751,7 +752,7 @@ def find_intake(intake_id: str) -> Optional[Dict[str, Any]]:
 def safe_intake_file(intake_id: str, subdir: str, filename: str) -> Optional[Path]:
     if not intake_id or not SAFE_ID_RE.match(intake_id):
         return None
-    if subdir not in ("cover", "mv_photos", "character_photos"):
+    if subdir not in ("cover", "song_cover", "mv_photos", "character_photos"):
         return None
     if not filename or "/" in filename or "\\" in filename or filename in (".", ".."):
         return None
@@ -812,10 +813,12 @@ def build_intake_markdown(intake: Dict[str, Any]) -> str:
     needs_frame = bool(intake.get("needsFrame", False))
     needs_photo_mv = bool(intake.get("needsPhotoMv", False))
     needs_ai_mv = bool(intake.get("needsAiMv", False))
+    needs_song_cover = bool(intake.get("needsSongCover", False))
 
     moods = "、".join(intake.get("moods") or []) or "未指定"
     genres = "、".join(intake.get("genres") or []) or "未指定"
     files = intake.get("files") or {}
+    song_cover_files = files.get("song_cover") or []
     cover_files = files.get("frame_cover") or []
     mv_files = files.get("mv_photo") or []
     char_files = files.get("character_photo") or []
@@ -851,6 +854,15 @@ def build_intake_markdown(intake: Dict[str, Any]) -> str:
         f"- **主唱声线**：{intake.get('vocalType') or '未指定'}",
         f"- **演唱语言**：{intake.get('language') or '纯中文'}",
     ]
+
+    if song_cover_files or needs_song_cover:
+        lines.extend([
+            "",
+            "## 五、歌曲播放页封面照片",
+            f"- **封面照片**：`song_cover/{song_cover_files[0].get('filename', '')}`（原名：{song_cover_files[0].get('origName', '')}）"
+            if song_cover_files
+            else "- **封面照片**：未上传",
+        ])
 
     if needs_photo_mv:
         lines.extend([
@@ -922,6 +934,7 @@ def serialize_intake(
             })
         return out
 
+    song_cover_list = _enrich_files("song_cover")
     cover_list = _enrich_files("frame_cover")
     mv_list = _enrich_files("mv_photo")
     char_list = _enrich_files("character_photo")
@@ -938,6 +951,7 @@ def serialize_intake(
         "needsFrame": bool(intake.get("needsFrame", False)),
         "needsPhotoMv": bool(intake.get("needsPhotoMv", False)),
         "needsAiMv": bool(intake.get("needsAiMv", False)),
+        "needsSongCover": bool(intake.get("needsSongCover", False)),
         "customerNickname": str(intake.get("customerNickname", "")),
         "contactInfo": str(intake.get("contactInfo", "")),
         "expectedDate": str(intake.get("expectedDate", "")),
@@ -965,15 +979,17 @@ def serialize_intake(
         "allowShowcase": bool(intake.get("allowShowcase", False)),
         "adminNote": str(intake.get("adminNote", "")),
         "fileCounts": {
+            "song_cover": len(song_cover_list),
             "frame_cover": len(cover_list),
             "mv_photo": len(mv_list),
             "character_photo": len(char_list),
-            "total": len(cover_list) + len(mv_list) + len(char_list),
+            "total": len(song_cover_list) + len(cover_list) + len(mv_list) + len(char_list),
         },
         "bundleDownloadUrl": f"{prefix}/api/admin/intakes/{encoded_id}/download",
     }
     if include_detail:
         result["files"] = {
+            "song_cover": song_cover_list,
             "frame_cover": cover_list,
             "mv_photo": mv_list,
             "character_photo": char_list,
@@ -1978,7 +1994,8 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
             existing_ids = {str(x.get("id", "")) for x in data.get("intakes", [])}
             intake_id = generate_unique_id(existing_ids, prefix="IN")
             now_iso = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-            needs_any_file = needs_frame or needs_photo_mv or needs_ai_mv
+            needs_song_cover = not (needs_frame or needs_photo_mv or needs_ai_mv)
+            needs_any_file = needs_frame or needs_photo_mv or needs_ai_mv or needs_song_cover
             init_status = "uploading" if (needs_any_file or expect_files) else "pending"
 
             record: Dict[str, Any] = {
@@ -1992,6 +2009,7 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
                 "needsFrame": needs_frame,
                 "needsPhotoMv": needs_photo_mv,
                 "needsAiMv": needs_ai_mv,
+                "needsSongCover": needs_song_cover,
                 "customerNickname": customer_nickname,
                 "contactInfo": contact_info,
                 "expectedDate": expected_date,
@@ -2019,6 +2037,7 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
                 "allowShowcase": allow_showcase,
                 "adminNote": "",
                 "files": {
+                    "song_cover": [],
                     "frame_cover": [],
                     "mv_photo": [],
                     "character_photo": [],
@@ -2266,6 +2285,9 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
                 return
 
             files_map = target_intake.get("files") or {}
+            if target_intake.get("needsSongCover") and len(files_map.get("song_cover") or []) < 1:
+                self.send_json(HTTPStatus.BAD_REQUEST, {"error": "请上传 1 张歌曲播放页封面照片"})
+                return
             if target_intake.get("needsFrame") and len(files_map.get("frame_cover") or []) < 1:
                 self.send_json(HTTPStatus.BAD_REQUEST, {"error": "请上传 1 张 8寸音乐相框封面照片"})
                 return
@@ -2287,6 +2309,7 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
                     "id": intake_id,
                     "status": "pending",
                     "fileCounts": {
+                        "song_cover": len(files_map.get("song_cover") or []),
                         "frame_cover": len(files_map.get("frame_cover") or []),
                         "mv_photo": len(files_map.get("mv_photo") or []),
                         "character_photo": len(files_map.get("character_photo") or []),
