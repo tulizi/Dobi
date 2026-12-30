@@ -74,7 +74,6 @@
   const vocalChips = document.getElementById("vocalChips");
   const languageChips = document.getElementById("languageChips");
 
-  const songCoverSection = document.getElementById("songCoverSection");
   const photoMvSection = document.getElementById("photoMvSection");
   const aiMvSection = document.getElementById("aiMvSection");
   const frameSection = document.getElementById("frameSection");
@@ -161,7 +160,7 @@
     const needsFrame = Boolean(meta.includesFrame || addFrame);
     const needsPhotoMv = Boolean(meta.needsPhotoMv);
     const needsAiMv = Boolean(meta.needsAiMv);
-    const needsSongCover = Boolean(!needsFrame && !needsPhotoMv && !needsAiMv);
+    const needsSongCover = true;
     return {
       code,
       meta,
@@ -188,8 +187,7 @@
       addFrameCheckbox.checked = false;
     }
 
-    // Dynamic material sections
-    songCoverSection.classList.toggle("hidden", !st.needsSongCover);
+    // Dynamic material sections (songCoverSection is always visible for all music packages)
     photoMvSection.classList.toggle("hidden", !st.needsPhotoMv);
     aiMvSection.classList.toggle("hidden", !st.needsAiMv);
     frameSection.classList.toggle("hidden", !st.needsFrame);
@@ -405,7 +403,7 @@
     renderCharPhotos();
   });
 
-  // Render Song Playback Cover Photo (for song-only packages)
+  // Render Song Playback Cover Photo (all packages)
   function renderSongCoverPhoto() {
     songCoverPreview.innerHTML = "";
     if (!songCoverPhoto) {

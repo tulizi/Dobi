@@ -867,7 +867,7 @@ def build_intake_markdown(intake: Dict[str, Any]) -> str:
     if needs_photo_mv:
         lines.extend([
             "",
-            "## 五、照片 MV 素材",
+            "## 六、照片 MV 素材",
             f"- **画幅比例**：{intake.get('aspectRatio') or '9:16'}",
             f"- **已上传照片数**：{len(mv_files)} 张",
             f"- **排序 / 高潮照片备注**：{intake.get('mvPhotoNote') or '无'}",
@@ -878,7 +878,7 @@ def build_intake_markdown(intake: Dict[str, Any]) -> str:
     if needs_ai_mv:
         lines.extend([
             "",
-            "## 五、AI 风格化 MV 素材",
+            "## 六、AI 风格化 MV 素材",
             f"- **画幅比例**：{intake.get('aspectRatio') or '9:16'}",
             f"- **选定画风**：{intake.get('aiStyle') or '未指定'}",
             f"- **已上传人物全身正面照**：{len(char_files)} 张",
@@ -891,7 +891,7 @@ def build_intake_markdown(intake: Dict[str, Any]) -> str:
     if needs_frame:
         lines.extend([
             "",
-            "## 六、8寸会唱歌音乐相框寄送",
+            "## 七、8寸会唱歌音乐相框寄送",
             f"- **封面照片**：{cover_files[0].get('filename', '') if cover_files else '未上传'}",
             f"- **收货人**：{intake.get('shippingName', '')}",
             f"- **联系电话**：{intake.get('shippingPhone', '')}",
@@ -1994,8 +1994,8 @@ class MusicDeliveryHandler(BaseHTTPRequestHandler):
             existing_ids = {str(x.get("id", "")) for x in data.get("intakes", [])}
             intake_id = generate_unique_id(existing_ids, prefix="IN")
             now_iso = dt.datetime.now().astimezone().isoformat(timespec="seconds")
-            needs_song_cover = not (needs_frame or needs_photo_mv or needs_ai_mv)
-            needs_any_file = needs_frame or needs_photo_mv or needs_ai_mv or needs_song_cover
+            needs_song_cover = True
+            needs_any_file = True
             init_status = "uploading" if (needs_any_file or expect_files) else "pending"
 
             record: Dict[str, Any] = {
